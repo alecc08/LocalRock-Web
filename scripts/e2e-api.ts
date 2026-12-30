@@ -218,7 +218,7 @@ async function main() {
   const noGo = { x0: 25000, y0: 26000, x1: 26000, y1: 26000, x2: 26000, y2: 25000, x3: 25000, y3: 25000, kind: 'NO_GO' };
   const carpet = { x0: 24000, y0: 23000, x1: 25500, y1: 23000, x2: 25500, y2: 22000, x3: 24000, y3: 22000, kind: 'CARPET' };
   const m0 = maps.get(S8)!;
-  const edit = await call(S8, 'saveMapEdits', { noGoZones: [noGo], walls: m0.virtualWalls, carpets: [carpet], thresholds: [] });
+  const edit = await call(S8, 'saveMapEdits', { noGoZones: [noGo], walls: m0.virtualWalls, carpets: [carpet], thresholds: [], erasers: [] });
   check(edit.ok, `no-go zone + carpet saved and confirmed on the map (${edit.error ?? 'ok'})`);
   const after = maps.get(S8)!;
   check(after.noGoZones.length === 1 && after.carpetAreas.length === 1 && after.carpetFlagsPresent, 'map shows zone and flagged carpet');
@@ -281,7 +281,7 @@ async function main() {
   check((await call(S8, 'cleanRooms', { rooms: [22, 17], repeat: 1 })).ok, 'room clean started');
   await until('cleaning', () => snapshots.get(S8)?.status.state === 18);
   check(snapshots.get(S8)!.status.state === 18, 'robot reports room cleaning');
-  const busyEdit = await call(S8, 'saveMapEdits', { noGoZones: [], walls: [], carpets: [], thresholds: [] });
+  const busyEdit = await call(S8, 'saveMapEdits', { noGoZones: [], walls: [], carpets: [], thresholds: [], erasers: [] });
   check(!busyEdit.ok && /busy/.test(busyEdit.error ?? ''), 'map edit refused while cleaning');
   check((await call(S8, 'pause')).ok, 'paused');
   check((await call(S8, 'dock')).ok, 'sent to dock');
@@ -307,7 +307,7 @@ async function main() {
   check(!!b01 && b01.format === 'B01' && b01.rooms.length === 10, 'B01 map arrives with 10 rooms');
   await until('curv', () => snapshots.get(CURV)?.status.fanPower === 110);
   check(snapshots.get(CURV)!.supportsSmartPlan && snapshots.get(CURV)!.status.fanPower === 110, 'SmartPlan supported and active');
-  const b01edit = await call(CURV, 'saveMapEdits', { noGoZones: [], walls: [], carpets: [], thresholds: [] });
+  const b01edit = await call(CURV, 'saveMapEdits', { noGoZones: [], walls: [], carpets: [], thresholds: [], erasers: [] });
   check(!b01edit.ok && /format/.test(b01edit.error ?? ''), 'B01 map editing refused');
   // Voice Assistant (flag 37 on the Curv) and voice packs (server #261)
   check((await call(CURV, 'fetchVoice')).ok && (await until('voice', () => snapshots.get(CURV)?.voice.enabled === true && snapshots.get(CURV)?.voice.historyCount === 3)) !== null, 'voice switch and chat count read');
